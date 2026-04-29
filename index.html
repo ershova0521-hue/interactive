@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор программ обучения</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
+    <style>
+        :root {
+            --beige: #FDFBF7;
+            --gold: #D4AF37;
+            --gold-dark: #B8941F;
+            --text-deep: #2C2C2C;
+            --text-secondary: #7A7670;
+            --track-bg: #E0DDD5;
+            --white: #FFFFFF;
+            --shadow-warm: 0 4px 28px rgba(60, 40, 20, 0.07), 0 1px 6px rgba(60, 40, 20, 0.04);
+            --shadow-badge: 0 2px 10px rgba(60, 40, 20, 0.06);
+            --badge-gray-bg: #ECEAE5;
+            --badge-gray-text: #7A7670;
+            --badge-green-bg: #E8EFE7;
+            --badge-green-text: #4E6D4E;
+            --badge-gold-bg: #FBF3E0;
+            --badge-gold-text: #A07D1A;
+            --transition-smooth: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: var(--beige);
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            /* Subtle background texture */
+            background-image:
+                radial-gradient(ellipse at 50% 30%, rgba(212, 175, 55, 0.04) 0%, transparent 70%),
+                radial-gradient(ellipse at 80% 70%, rgba(180, 160, 120, 0.03) 0%, transparent 60%);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 48px 44px 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow-warm);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            /* Subtle top accent shimmer */
+            border: 1px solid rgba(200, 190, 170, 0.25);
+        }
+
+        /* Decorative subtle top line */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            border-radius: 0 0 3px 3px;
+            opacity: 0.7;
+        }
+
+        .card__title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 28px;
+            user-select: none;
+        }
+
+        /* Hours display */
+        .hours-display {
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .hours-number {
+            font-size: 5.5rem;
+            font-weight: 700;
+            color: var(--text-deep);
+            line-height: 1;
+            letter-spacing: -0.03em;
+            transition: color var(--transition-smooth);
+            user-select: none;
+            display: inline-block;
+            min-width: 1.2em;
+        }
+
+        .hours-number.is-golden {
+            color: var(--gold-dark);
+        }
+
+        .hours-label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            letter-spacing: 0.02em;
+            user-select: none;
+            transition: color var(--transition-smooth);
+        }
+
+        /* Slider container */
+        .slider-container {
+            position: relative;
+            width: 100%;
+            padding: 18px 0 10px;
+        }
+
+        /* Range input - base styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 40px;
+            /* Tall clickable area */
+            background: transparent;
+            cursor: pointer;
+            outline: none;
+            position: relative;
+            z-index: 2;
+            /* Custom property for fill percentage */
+            --fill-pct: 0%;
+        }
+
+        /* WebKit track */
+        input[type="range"]::-webkit-slider-runnable-track {
+            -webkit-appearance: none;
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(to right,
+                    var(--gold) 0%,
+                    var(--gold) var(--fill-pct, 0%),
+                    var(--track-bg) var(--fill-pct, 0%),
+                    var(--track-bg) 100%);
+            transition: background var(--transition-smooth);
+        }
+
+        /* WebKit thumb */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--gold);
+            border: 2.5px solid var(--white);
+            box-shadow:
+                0 2px 8px rgba(180, 140, 40, 0.35),
+                0 1px 3px rgba(0, 0, 0, 0.08),
+                0 0 0 1px rgba(180, 140, 40, 0.15);
+            cursor: pointer;
+            margin-top: -10px;
+            /* Centers thumb on 4px track: (24 - 4) / 2 = 10 */
+            transition:
+                box-shadow 0.25s ease,
+                transform 0.2s ease;
+            position: relative;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            box-shadow:
+                0 4px 16px rgba(180, 140, 40, 0.5),
+                0 2px 6px rgba(0, 0, 0, 0.12),
+                0 0 0 2px rgba(180, 140, 40, 0.2);
+            transform: scale(1.08);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:active {
+            box-shadow:
+                0 2px 6px rgba(180, 140, 40, 0.4),
+                0 1px 2px rgba(0, 0, 0, 0.1),
+                0 0 0 3px rgba(180, 140, 40, 0.18);
+            transform: scale(1.02);
+            cursor: grabbing;
+        }
+
+        /* Firefox track */
+        input[type="range"]::-moz-range-track {
+            height: 4px;
+            border-radius: 2px;
+            background: var(--track-bg);
+            border: none;
+        }
+
+        /* Firefox progress (filled portion) */
+        input[type="range"]::-moz-range-progress {
+            height: 4px;
+            border-radius: 2px;
+            background: var(--gold);
+        }
+
+        /* Firefox thumb */
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--gold);
+            border: 2.5px solid var(--white);
+            box-shadow:
+                0 2px 8px rgba(180, 140, 40, 0.35),
+                0 1px 3px rgba(0, 0, 0, 0.08),
+                0 0 0 1px rgba(180, 140, 40, 0.15);
+            cursor: pointer;
+            transition:
+                box-shadow 0.25s ease,
+                transform 0.2s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            box-shadow:
+                0 4px 16px rgba(180, 140, 40, 0.5),
+                0 2px 6px rgba(0, 0, 0, 0.12),
+                0 0 0 2px rgba(180, 140, 40, 0.2);
+            transform: scale(1.08);
+        }
+
+        /* Slider min/max labels */
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            padding: 0 2px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #B5B0A8;
+            user-select: none;
+            letter-spacing: 0.03em;
+        }
+
+        /* Status badge / plaque */
+        .status-badge {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 0.02em;
+            margin-top: 20px;
+            user-select: none;
+            transition:
+                background-color var(--transition-smooth),
+                color var(--transition-smooth),
+                box-shadow var(--transition-smooth),
+                transform 0.3s ease;
+            box-shadow: var(--shadow-badge);
+            position: relative;
+        }
+
+        /* Status variants */
+        .status-badge.status-gray {
+            background-color: var(--badge-gray-bg);
+            color: var(--badge-gray-text);
+        }
+
+        .status-badge.status-green {
+            background-color: var(--badge-green-bg);
+            color: var(--badge-green-text);
+            box-shadow: 0 2px 12px rgba(78, 109, 78, 0.1), 0 1px 4px rgba(60, 40, 20, 0.04);
+        }
+
+        .status-badge.status-gold {
+            background-color: var(--badge-gold-bg);
+            color: var(--badge-gold-text);
+            box-shadow: 0 2px 14px rgba(180, 140, 40, 0.18), 0 1px 5px rgba(60, 40, 20, 0.05);
+        }
+
+        /* Subtle pulse animation on category change */
+        @keyframes badgePop {
+            0% {
+                transform: scale(1);
+            }
+            30% {
+                transform: scale(1.04);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .status-badge.pulse {
+            animation: badgePop 0.45s ease-out;
+        }
+
+        /* Hint text */
+        .hint-text {
+            margin-top: 16px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            letter-spacing: 0.01em;
+            user-select: none;
+            transition: color var(--transition-smooth);
+            min-height: 2.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hint-text.is-green {
+            color: #5A705A;
+        }
+
+        .hint-text.is-gold {
+            color: #9A7A1E;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 520px) {
+            .card {
+                padding: 36px 24px 32px;
+                border-radius: 20px;
+            }
+            .hours-number {
+                font-size: 4rem;
+            }
+            .status-badge {
+                padding: 10px 22px;
+                font-size: 0.88rem;
+            }
+            .hint-text {
+                font-size: 0.8rem;
+            }
+            .card__title {
+                font-size: 0.9rem;
+                margin-bottom: 22px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .card {
+                padding: 28px 16px 24px;
+                border-radius: 16px;
+            }
+            .hours-number {
+                font-size: 3.2rem;
+            }
+            .status-badge {
+                padding: 9px 18px;
+                font-size: 0.82rem;
+                border-radius: 24px;
+            }
+            .hint-text {
+                font-size: 0.76rem;
+            }
+            .card__title {
+                font-size: 0.82rem;
+                margin-bottom: 18px;
+            }
+            input[type="range"]::-webkit-slider-thumb {
+                width: 22px;
+                height: 22px;
+                margin-top: -9px;
+            }
+            input[type="range"]::-moz-range-thumb {
+                width: 22px;
+                height: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- Title -->
+        <h1 class="card__title">Объем программы</h1>
+
+        <!-- Hours display -->
+        <div class="hours-display">
+            <span class="hours-number" id="hoursNumber">0</span>
+            <span class="hours-label" id="hoursLabel">часов</span>
+        </div>
+
+        <!-- Slider -->
+        <div class="slider-container">
+            <input
+            type="range"
+            id="hoursSlider"
+            min="0"
+            max="300"
+            value="0"
+            step="1"
+            aria-label="Выберите количество часов обучения"
+            >
+            <div class="slider-labels">
+                <span>0 ч</span>
+                <span>300 ч</span>
+            </div>
+        </div>
+
+        <!-- Status badge -->
+        <div class="status-badge status-gray" id="statusBadge">
+            Выберите часы
+        </div>
+
+        <!-- Hint text -->
+        <p class="hint-text" id="hintText">
+            Передвиньте ползунок, чтобы выбрать объем программы
+        </p>
+    </div>
+
+    <script>
+        (function() {
+            // DOM elements
+            const slider = document.getElementById('hoursSlider');
+            const hoursNumber = document.getElementById('hoursNumber');
+            const hoursLabel = document.getElementById('hoursLabel');
+            const statusBadge = document.getElementById('statusBadge');
+            const hintText = document.getElementById('hintText');
+
+            // Previous category tracker for animation
+            let previousCategory = 'gray';
+
+            /**
+             * Determine the category based on hours value
+             * @param {number} value - hours count
+             * @returns {string} category key: 'gray' | 'green' | 'gold'
+             */
+            function getCategory(value) {
+                if (value === 0) return 'gray';
+                if (value <= 15) return 'gray';
+                if (value <= 249) return 'green';
+                return 'gold';
+            }
+
+            /**
+             * Update the slider fill for WebKit browsers
+             * @param {number} percentage - fill percentage (0-100)
+             */
+            function updateSliderFill(percentage) {
+                slider.style.setProperty('--fill-pct', percentage + '%');
+            }
+
+            /**
+             * Update all UI elements based on current slider value
+             * @param {number} value - current hours value
+             */
+            function updateUI(value) {
+                const percentage = (value / 300) * 100;
+                const category = getCategory(value);
+
+                // Update slider fill
+                updateSliderFill(percentage);
+
+                // Update hours display
+                hoursNumber.textContent = value;
+
+                // Update hours label (plural form)
+                const lastDigit = value % 10;
+                const lastTwoDigits = value % 100;
+                let labelText = 'часов';
+                if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
+                    labelText = 'часов';
+                } else if (lastDigit === 1) {
+                    labelText = 'час';
+                } else if (lastDigit >= 2 && lastDigit <= 4) {
+                    labelText = 'часа';
+                }
+                hoursLabel.textContent = labelText;
+
+                // Update hours number color based on category
+                hoursNumber.classList.remove('is-golden');
+                if (category === 'gold' && value >= 250) {
+                    hoursNumber.classList.add('is-golden');
+                }
+
+                // Update status badge
+                let badgeText = '';
+                let badgeClass = '';
+
+                switch (category) {
+                    case 'gray':
+                        if (value === 0) {
+                            badgeText = 'Выберите часы';
+                        } else {
+                            badgeText = 'Микрокурс';
+                        }
+                        badgeClass = 'status-gray';
+                        break;
+                    case 'green':
+                        badgeText = 'Повышение квалификации';
+                        badgeClass = 'status-green';
+                        break;
+                    case 'gold':
+                        badgeText = 'Профессиональная переподготовка';
+                        badgeClass = 'status-gold';
+                        break;
+                }
+
+                // Update badge
+                statusBadge.textContent = badgeText;
+                statusBadge.className = 'status-badge ' + badgeClass;
+
+                // Trigger pulse animation if category changed
+                if (category !== previousCategory) {
+                    // Remove and re-add pulse class to restart animation
+                    statusBadge.classList.remove('pulse');
+                    void statusBadge.offsetWidth; // Force reflow
+                    statusBadge.classList.add('pulse');
+                    previousCategory = category;
+                }
+
+                // Update hint text
+                let hintContent = '';
+                hintText.classList.remove('is-green', 'is-gold');
+
+                if (value === 0) {
+                    hintContent = 'Передвиньте ползунок, чтобы выбрать объем программы';
+                } else if (value <= 15) {
+                    hintContent = 'Выдается сертификат о прохождении микрокурса';
+                } else if (value <= 249) {
+                    hintContent = 'По окончании выдается удостоверение о повышении квалификации';
+                    hintText.classList.add('is-green');
+                } else {
+                    hintContent = 'По окончании выдается диплом о профессиональной переподготовке';
+                    hintText.classList.add('is-gold');
+                }
+
+                hintText.textContent = hintContent;
+            }
+
+            // Event listener for slider input
+            slider.addEventListener('input', function() {
+                const value = parseInt(this.value, 10);
+                updateUI(value);
+            });
+
+            // Initialize with default value (0)
+            updateUI(0);
+
+            // Add keyboard support for fine-tuning
+            slider.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const newValue = Math.min(300, parseInt(this.value, 10) + 1);
+                    this.value = newValue;
+                    updateUI(newValue);
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    const newValue = Math.max(0, parseInt(this.value, 10) - 1);
+                    this.value = newValue;
+                    updateUI(newValue);
+                }
+            });
+
+            // Log for debugging (remove in production)
+            console.log('🎓 Калькулятор программ обучения инициализирован');
+        })();
+    </script>
+</body>
+</html>
